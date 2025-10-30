@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
-import { auth_user } from "./auth-schema";
+import { auth_user, organization } from "./auth-schema";
 
 // Images table - stores metadata for Cloudflare Images
 export const images = sqliteTable("images", {
@@ -8,6 +8,9 @@ export const images = sqliteTable("images", {
     cfImageId: text("cf_image_id").notNull().unique(),
     name: text("name").notNull(),
     expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
+    organizationId: text("organization_id")
+        .notNull()
+        .references(() => organization.id, { onDelete: "cascade" }),
     uploadedBy: text("uploaded_by")
         .notNull()
         .references(() => auth_user.id, { onDelete: "cascade" }),
@@ -20,6 +23,7 @@ export const images = sqliteTable("images", {
         .notNull(),
 }, (table) => ({
     cfImageIdIdx: index("cf_image_id_idx").on(table.cfImageId),
+    organizationIdIdx: index("images_organization_id_idx").on(table.organizationId),
     uploadedByIdx: index("images_uploaded_by_idx").on(table.uploadedBy),
 }));
 
@@ -28,6 +32,9 @@ export const playlists = sqliteTable("playlists", {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     durationPerImage: integer("duration_per_image").notNull(), // seconds
+    organizationId: text("organization_id")
+        .notNull()
+        .references(() => organization.id, { onDelete: "cascade" }),
     createdBy: text("created_by")
         .notNull()
         .references(() => auth_user.id, { onDelete: "cascade" }),
@@ -39,6 +46,7 @@ export const playlists = sqliteTable("playlists", {
         .$onUpdate(() => new Date())
         .notNull(),
 }, (table) => ({
+    organizationIdIdx: index("playlists_organization_id_idx").on(table.organizationId),
     createdByIdx: index("playlists_created_by_idx").on(table.createdBy),
 }));
 
@@ -67,6 +75,9 @@ export const screens = sqliteTable("screens", {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     identifier: text("identifier").notNull().unique(),
+    organizationId: text("organization_id")
+        .notNull()
+        .references(() => organization.id, { onDelete: "cascade" }),
     status: text("status", { enum: ["online", "offline"] }).default("offline").notNull(),
     lastSeenAt: integer("last_seen_at", { mode: "timestamp_ms" }),
     currentPlaylistId: text("current_playlist_id")
@@ -80,6 +91,7 @@ export const screens = sqliteTable("screens", {
         .notNull(),
 }, (table) => ({
     identifierIdx: index("screens_identifier_idx").on(table.identifier),
+    organizationIdIdx: index("screens_organization_id_idx").on(table.organizationId),
     statusIdx: index("screens_status_idx").on(table.status),
     currentPlaylistIdIdx: index("screens_current_playlist_id_idx").on(table.currentPlaylistId),
 }));

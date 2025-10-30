@@ -1,26 +1,12 @@
 {
-  "version": "7",
+  "version": "6",
   "dialect": "sqlite",
   "entries": [
     {
       "idx": 0,
       "version": "6",
-      "when": 1761853678989,
-      "tag": "0000_volatile_tomorrow_man",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1761859699049,
-      "tag": "0001_superb_sage",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1761860919319,
-      "tag": "0002_special_anita_blake",
+      "when": 1761867557169,
+      "tag": "0000_past_mikhail_rasputin",
       "breakpoints": true
     }
   ]

@@ -76,6 +76,7 @@ export async function getPlaylistWithImages(playlistId: string) {
  * List all playlists with optional filtering
  */
 export async function listPlaylists(options?: {
+    organizationId?: string;
     createdBy?: string;
     limit?: number;
     offset?: number;
@@ -87,8 +88,16 @@ export async function listPlaylists(options?: {
     let query = db.select().from(playlists);
 
     // Apply filters
+    const conditions = [];
+    if (options?.organizationId) {
+        conditions.push(eq(playlists.organizationId, options.organizationId));
+    }
     if (options?.createdBy) {
-        query = query.where(eq(playlists.createdBy, options.createdBy)) as any;
+        conditions.push(eq(playlists.createdBy, options.createdBy));
+    }
+
+    if (conditions.length > 0) {
+        query = query.where(conditions.length === 1 ? conditions[0] : and(...conditions)) as any;
     }
 
     // Apply ordering

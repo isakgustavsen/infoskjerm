@@ -5,6 +5,7 @@ export const insertImageSchema = z.object({
     name: z.string().min(1, "Image name is required").max(255, "Image name too long"),
     cfImageId: z.string().min(1, "Cloudflare Image ID is required"),
     expiresAt: z.date().optional().nullable(),
+    organizationId: z.string().min(1, "Organization ID is required"),
     uploadedBy: z.string().min(1, "Uploaded by user ID is required"),
 });
 
@@ -15,6 +16,7 @@ export const updateImageSchema = insertImageSchema.partial().extend({
 export const imageQuerySchema = z.object({
     id: z.string().optional(),
     cfImageId: z.string().optional(),
+    organizationId: z.string().optional(),
     uploadedBy: z.string().optional(),
     includeExpired: z.boolean().optional().default(false),
 });
@@ -23,6 +25,7 @@ export const imageQuerySchema = z.object({
 export const insertPlaylistSchema = z.object({
     name: z.string().min(1, "Playlist name is required").max(255, "Playlist name too long"),
     durationPerImage: z.number().int().positive("Duration must be positive").min(1, "Duration must be at least 1 second"),
+    organizationId: z.string().min(1, "Organization ID is required"),
     createdBy: z.string().min(1, "Created by user ID is required"),
 });
 
@@ -32,6 +35,7 @@ export const updatePlaylistSchema = insertPlaylistSchema.partial().extend({
 
 export const playlistQuerySchema = z.object({
     id: z.string().optional(),
+    organizationId: z.string().optional(),
     createdBy: z.string().optional(),
     name: z.string().optional(),
 });
@@ -57,6 +61,7 @@ export const playlistImageQuerySchema = z.object({
 export const insertScreenSchema = z.object({
     name: z.string().min(1, "Screen name is required").max(255, "Screen name too long"),
     identifier: z.string().min(1, "Screen identifier is required").max(255, "Identifier too long"),
+    organizationId: z.string().min(1, "Organization ID is required"),
 });
 
 export const updateScreenSchema = z.object({
@@ -69,6 +74,7 @@ export const updateScreenSchema = z.object({
 
 export const screenQuerySchema = z.object({
     id: z.string().optional(),
+    organizationId: z.string().optional(),
     identifier: z.string().optional(),
     status: z.enum(["online", "offline"]).optional(),
 });
