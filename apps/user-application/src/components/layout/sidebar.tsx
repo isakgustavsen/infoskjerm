@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Home, Image, LayoutGrid, Menu, Users } from "lucide-react";
+import { Home, Image, LayoutGrid, List, Menu, Users } from "lucide-react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
@@ -44,6 +44,11 @@ export function Sidebar({ className }: SidebarProps) {
       name: "Images",
       icon: Image,
       href: "/app/images",
+    },
+    {
+      name: "Playlists",
+      icon: List,
+      href: "/app/playlists",
     }
   ];
 
