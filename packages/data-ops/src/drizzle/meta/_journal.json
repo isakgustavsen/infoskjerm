@@ -15,6 +15,13 @@
       "when": 1761859699049,
       "tag": "0001_superb_sage",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1761860919319,
+      "tag": "0002_special_anita_blake",
+      "breakpoints": true
     }
   ]
 }
