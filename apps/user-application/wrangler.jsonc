@@ -2,9 +2,18 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tanstack-start-app",
   "compatibility_date": "2025-09-02",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "main": "./src/server.ts",
   "vars": {
     "MY_VAR": "Hello from Cloudflare",
   },
+  "d1_databases": [
+    {
+      "database_name": "infoskjerm",
+      "binding": "DB",
+      "database_id": "5120b3a4-87fe-4720-ad32-f4250f149529"
+    }
+  ]
 }

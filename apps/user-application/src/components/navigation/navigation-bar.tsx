@@ -15,6 +15,7 @@ import { ThemeToggle } from "@/components/theme";
 import { authClient } from "@/lib/auth-client";
 import { AccountDialog } from "@/components/auth/account-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useState } from "react";
 
 interface NavigationItem {
   label: string;
@@ -41,13 +42,6 @@ export function NavigationBar() {
   const [isOpen, setIsOpen] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
   const { data: session } = authClient.useSession();
-
-  const handleGoogleSignIn = async () => {
-    await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "/app",
-    });
-  };
 
   const user = session?.user;
   const fallbackText = user?.name
@@ -94,7 +88,7 @@ export function NavigationBar() {
             className="group flex items-center space-x-3 no-underline"
           >
             <div className="flex flex-col">
-              <span className="text-lg lg:text-xl font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent group-hover:from-primary group-hover:to-primary/80 transition-all duration-300">
+              <span className="text-lg lg:text-xl font-bold bg-linear-to-r from-foreground to-foreground/80 bg-clip-text text-transparent group-hover:from-primary group-hover:to-primary/80 transition-all duration-300">
                 SaaS Starter Kit
               </span>
               <span className="text-xs text-muted-foreground font-medium tracking-wider">
@@ -130,7 +124,7 @@ export function NavigationBar() {
                     {item.label}
                   </Link>
                 )}
-                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-gradient-to-r from-primary to-primary/80 transition-all duration-300 group-hover:w-3/4" />
+                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-linear-to-r from-primary to-primary/80 transition-all duration-300 group-hover:w-3/4" />
               </div>
             ))}
 
@@ -163,14 +157,16 @@ export function NavigationBar() {
                 </Button>
               </AccountDialog>
             ) : (
-              <Button
-                onClick={handleGoogleSignIn}
+              <Link to="/login">
+                <Button
                 variant="default"
                 className="gap-2"
               >
                 <LogIn className="h-4 w-4" />
                 Sign In
               </Button>
+              </Link>
+
             )}
           </div>
 
@@ -193,7 +189,7 @@ export function NavigationBar() {
                 className="w-[300px] bg-background/95 backdrop-blur-xl border-l border-border/50"
               >
                 <SheetHeader className="text-left space-y-1 pb-6">
-                  <SheetTitle className="text-xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
+                  <SheetTitle className="text-xl font-bold bg-linear-to-r from-primary to-primary/80 bg-clip-text text-transparent">
                     Navigation
                   </SheetTitle>
                   <SheetDescription className="text-muted-foreground">
@@ -255,14 +251,13 @@ export function NavigationBar() {
                       </div>
                     </div>
                   ) : (
-                    <Button
-                      onClick={handleGoogleSignIn}
+                    <Link to="/login"> <Button
                       variant="default"
                       className="w-full gap-2"
                     >
                       <LogIn className="h-4 w-4" />
-                      Sign In with Google
-                    </Button>
+                      Sign In with Email
+                    </Button></Link>
                   )}
                 </div>
               </SheetContent>

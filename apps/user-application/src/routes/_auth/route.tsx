@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
-import { GoogleLogin } from "@/components/auth/google-login";
+import { LoginCard } from "@/components/auth/login-card";
 import { authClient } from "@/lib/auth-client";
 import { useState } from "react";
 
@@ -21,7 +21,7 @@ function RouteComponent() {
         </div>
       ) : session.data ? (
         <div className="flex h-screen bg-background overflow-hidden">
-          <Sidebar className="flex-shrink-0" />
+          <Sidebar className="shrink-0" />
           
           <div className="flex flex-1 flex-col overflow-hidden">
             <Header 
@@ -36,7 +36,7 @@ function RouteComponent() {
           </div>
         </div>
       ) : (
-        <GoogleLogin />
+        <LoginCard />
       )}
     </>
   );

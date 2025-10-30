@@ -1,9 +1,10 @@
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Home, Menu } from "lucide-react";
+import { Home, Image, LayoutGrid, Menu, Users } from "lucide-react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
+import { authClient } from "@/lib/auth-client";
 
 interface NavigationItem {
   name: string;
@@ -12,13 +13,10 @@ interface NavigationItem {
   badge?: string | number;
 }
 
-const navigationItems: NavigationItem[] = [
-  {
-    name: "Dashboard",
-    icon: Home,
-    href: "/dashboard",
-  },
-];
+interface NavigationGroup {
+  name: string;
+  items: NavigationItem[];
+}
 
 interface SidebarProps {
   className?: string;
@@ -29,6 +27,40 @@ export function Sidebar({ className }: SidebarProps) {
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const { data: userSession } = authClient.useSession();
+
+  const navigationItems: NavigationItem[] = [
+    {
+      name: "Dashboard",
+      icon: Home,
+      href: "/app",
+    },
+    {
+      name: "Screens",
+      icon: LayoutGrid,
+      href: "/app/screens",
+    },
+    {
+      name: "Images",
+      icon: Image,
+      href: "/app/images",
+    }
+  ];
+
+  const navigationGroups: NavigationGroup[] = [];
+
+  if(userSession?.user.role === "admin") {
+    navigationGroups.push({
+      name: "Settings",
+      items: [
+        {
+          name: "Users",
+          icon: Users,
+          href: "/app/users",
+        }
+      ]
+    });
+  }
 
   return (
     <>
@@ -58,37 +90,83 @@ export function Sidebar({ className }: SidebarProps) {
         </div>
 
         <ScrollArea className="flex-1 px-3 py-4">
-          <nav className="space-y-2">
-            {navigationItems.map((item) => {
-              const isActive = currentPath === item.href || 
-                (item.href !== "/dashboard" && currentPath.startsWith(item.href));
-              
-              return (
-                <Button
-                  key={item.name}
-                  variant={isActive ? "default" : "ghost"}
-                  className={cn(
-                    "w-full justify-start gap-3 h-10",
-                    isCollapsed && "px-2 justify-center",
-                    isActive && "bg-primary text-primary-foreground shadow-sm",
-                    !isActive && "text-muted-foreground hover:text-foreground hover:bg-accent"
-                  )}
-                  onClick={() => navigate({ to: item.href })}
-                >
-                  <item.icon className="h-4 w-4 flex-shrink-0" />
-                  {!isCollapsed && (
-                    <>
-                      <span className="truncate">{item.name}</span>
-                      {item.badge && (
-                        <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-                          {item.badge}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </Button>
-              );
-            })}
+          <nav className="space-y-3">
+            {/* Regular Navigation Items */}
+            <div className="space-y-1">
+              {navigationItems.map((item) => {
+                const isActive = item.href === "/app" 
+                  ? currentPath === "/app"
+                  : currentPath === item.href || currentPath.startsWith(item.href + "/");
+                
+                return (
+                  <Button
+                    key={item.name}
+                    variant={isActive ? "default" : "ghost"}
+                    className={cn(
+                      "w-full justify-start gap-3 h-10",
+                      isCollapsed && "px-2 justify-center",
+                      isActive && "bg-primary text-primary-foreground shadow-sm",
+                      !isActive && "text-muted-foreground hover:text-foreground hover:bg-accent"
+                    )}
+                    onClick={() => navigate({ to: item.href })}
+                  >
+                    <item.icon className="h-4 w-4 shrink-0" />
+                    {!isCollapsed && (
+                      <>
+                        <span className="truncate">{item.name}</span>
+                        {item.badge && (
+                          <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
+                            {item.badge}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </Button>
+                );
+              })}
+            </div>
+
+            {/* Grouped Navigation Items */}
+            {navigationGroups.map((group) => (
+              <div key={group.name} className="space-y-2">
+                {!isCollapsed && (
+                  <h3 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    {group.name}
+                  </h3>
+                )}
+                <div className="space-y-1">
+                  {group.items.map((item) => {
+                    const isActive = currentPath === item.href || currentPath.startsWith(item.href + "/");
+                    
+                    return (
+                      <Button
+                        key={item.name}
+                        variant={isActive ? "default" : "ghost"}
+                        className={cn(
+                          "w-full justify-start gap-3 h-10",
+                          isCollapsed && "px-2 justify-center",
+                          isActive && "bg-primary text-primary-foreground shadow-sm",
+                          !isActive && "text-muted-foreground hover:text-foreground hover:bg-accent"
+                        )}
+                        onClick={() => navigate({ to: item.href })}
+                      >
+                        <item.icon className="h-4 w-4 shrink-0" />
+                        {!isCollapsed && (
+                          <>
+                            <span className="truncate">{item.name}</span>
+                            {item.badge && (
+                              <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
+                                {item.badge}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
         </ScrollArea>
 

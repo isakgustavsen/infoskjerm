@@ -9,17 +9,27 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as StaticRouteRouteImport } from './routes/_static/route'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StaticDocsIndexRouteImport } from './routes/_static/docs/index'
 import { Route as AuthAppIndexRouteImport } from './routes/_auth/app/index'
+import { Route as ApiAuthCreateUserRouteImport } from './routes/api/auth.create-user'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 import { Route as StaticDocsNameRouteImport } from './routes/_static/docs/$name'
+import { Route as AuthAppUsersIndexRouteImport } from './routes/_auth/app/users.index'
+import { Route as AuthAppScreensIndexRouteImport } from './routes/_auth/app/screens.index'
+import { Route as AuthAppImagesIndexRouteImport } from './routes/_auth/app/images.index'
 import { Route as AuthAppPolarSubscriptionsRouteImport } from './routes/_auth/app/polar/subscriptions'
 import { Route as AuthAppPolarPortalRouteImport } from './routes/_auth/app/polar/portal'
 import { Route as AuthAppPolarCheckoutSuccessRouteImport } from './routes/_auth/app/polar/checkout.success'
 
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaticRouteRoute = StaticRouteRouteImport.update({
   id: '/_static',
   getParentRoute: () => rootRouteImport,
@@ -43,6 +53,11 @@ const AuthAppIndexRoute = AuthAppIndexRouteImport.update({
   path: '/app/',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const ApiAuthCreateUserRoute = ApiAuthCreateUserRouteImport.update({
+  id: '/api/auth/create-user',
+  path: '/api/auth/create-user',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -52,6 +67,21 @@ const StaticDocsNameRoute = StaticDocsNameRouteImport.update({
   id: '/docs/$name',
   path: '/docs/$name',
   getParentRoute: () => StaticRouteRoute,
+} as any)
+const AuthAppUsersIndexRoute = AuthAppUsersIndexRouteImport.update({
+  id: '/app/users/',
+  path: '/app/users/',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthAppScreensIndexRoute = AuthAppScreensIndexRouteImport.update({
+  id: '/app/screens/',
+  path: '/app/screens/',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthAppImagesIndexRoute = AuthAppImagesIndexRouteImport.update({
+  id: '/app/images/',
+  path: '/app/images/',
+  getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthAppPolarSubscriptionsRoute =
   AuthAppPolarSubscriptionsRouteImport.update({
@@ -73,22 +103,32 @@ const AuthAppPolarCheckoutSuccessRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/docs/$name': typeof StaticDocsNameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/auth/create-user': typeof ApiAuthCreateUserRoute
   '/app': typeof AuthAppIndexRoute
   '/docs': typeof StaticDocsIndexRoute
   '/app/polar/portal': typeof AuthAppPolarPortalRoute
   '/app/polar/subscriptions': typeof AuthAppPolarSubscriptionsRoute
+  '/app/images': typeof AuthAppImagesIndexRoute
+  '/app/screens': typeof AuthAppScreensIndexRoute
+  '/app/users': typeof AuthAppUsersIndexRoute
   '/app/polar/checkout/success': typeof AuthAppPolarCheckoutSuccessRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/docs/$name': typeof StaticDocsNameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/auth/create-user': typeof ApiAuthCreateUserRoute
   '/app': typeof AuthAppIndexRoute
   '/docs': typeof StaticDocsIndexRoute
   '/app/polar/portal': typeof AuthAppPolarPortalRoute
   '/app/polar/subscriptions': typeof AuthAppPolarSubscriptionsRoute
+  '/app/images': typeof AuthAppImagesIndexRoute
+  '/app/screens': typeof AuthAppScreensIndexRoute
+  '/app/users': typeof AuthAppUsersIndexRoute
   '/app/polar/checkout/success': typeof AuthAppPolarCheckoutSuccessRoute
 }
 export interface FileRoutesById {
@@ -96,46 +136,66 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_static': typeof StaticRouteRouteWithChildren
+  '/login': typeof LoginRoute
   '/_static/docs/$name': typeof StaticDocsNameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/auth/create-user': typeof ApiAuthCreateUserRoute
   '/_auth/app/': typeof AuthAppIndexRoute
   '/_static/docs/': typeof StaticDocsIndexRoute
   '/_auth/app/polar/portal': typeof AuthAppPolarPortalRoute
   '/_auth/app/polar/subscriptions': typeof AuthAppPolarSubscriptionsRoute
+  '/_auth/app/images/': typeof AuthAppImagesIndexRoute
+  '/_auth/app/screens/': typeof AuthAppScreensIndexRoute
+  '/_auth/app/users/': typeof AuthAppUsersIndexRoute
   '/_auth/app/polar/checkout/success': typeof AuthAppPolarCheckoutSuccessRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/login'
     | '/docs/$name'
     | '/api/auth/$'
+    | '/api/auth/create-user'
     | '/app'
     | '/docs'
     | '/app/polar/portal'
     | '/app/polar/subscriptions'
+    | '/app/images'
+    | '/app/screens'
+    | '/app/users'
     | '/app/polar/checkout/success'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/login'
     | '/docs/$name'
     | '/api/auth/$'
+    | '/api/auth/create-user'
     | '/app'
     | '/docs'
     | '/app/polar/portal'
     | '/app/polar/subscriptions'
+    | '/app/images'
+    | '/app/screens'
+    | '/app/users'
     | '/app/polar/checkout/success'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/_static'
+    | '/login'
     | '/_static/docs/$name'
     | '/api/auth/$'
+    | '/api/auth/create-user'
     | '/_auth/app/'
     | '/_static/docs/'
     | '/_auth/app/polar/portal'
     | '/_auth/app/polar/subscriptions'
+    | '/_auth/app/images/'
+    | '/_auth/app/screens/'
+    | '/_auth/app/users/'
     | '/_auth/app/polar/checkout/success'
   fileRoutesById: FileRoutesById
 }
@@ -143,11 +203,20 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   StaticRouteRoute: typeof StaticRouteRouteWithChildren
+  LoginRoute: typeof LoginRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiAuthCreateUserRoute: typeof ApiAuthCreateUserRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_static': {
       id: '/_static'
       path: ''
@@ -183,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAppIndexRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/api/auth/create-user': {
+      id: '/api/auth/create-user'
+      path: '/api/auth/create-user'
+      fullPath: '/api/auth/create-user'
+      preLoaderRoute: typeof ApiAuthCreateUserRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -196,6 +272,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/docs/$name'
       preLoaderRoute: typeof StaticDocsNameRouteImport
       parentRoute: typeof StaticRouteRoute
+    }
+    '/_auth/app/users/': {
+      id: '/_auth/app/users/'
+      path: '/app/users'
+      fullPath: '/app/users'
+      preLoaderRoute: typeof AuthAppUsersIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/app/screens/': {
+      id: '/_auth/app/screens/'
+      path: '/app/screens'
+      fullPath: '/app/screens'
+      preLoaderRoute: typeof AuthAppScreensIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/app/images/': {
+      id: '/_auth/app/images/'
+      path: '/app/images'
+      fullPath: '/app/images'
+      preLoaderRoute: typeof AuthAppImagesIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
     }
     '/_auth/app/polar/subscriptions': {
       id: '/_auth/app/polar/subscriptions'
@@ -225,6 +322,9 @@ interface AuthRouteRouteChildren {
   AuthAppIndexRoute: typeof AuthAppIndexRoute
   AuthAppPolarPortalRoute: typeof AuthAppPolarPortalRoute
   AuthAppPolarSubscriptionsRoute: typeof AuthAppPolarSubscriptionsRoute
+  AuthAppImagesIndexRoute: typeof AuthAppImagesIndexRoute
+  AuthAppScreensIndexRoute: typeof AuthAppScreensIndexRoute
+  AuthAppUsersIndexRoute: typeof AuthAppUsersIndexRoute
   AuthAppPolarCheckoutSuccessRoute: typeof AuthAppPolarCheckoutSuccessRoute
 }
 
@@ -232,6 +332,9 @@ const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthAppIndexRoute: AuthAppIndexRoute,
   AuthAppPolarPortalRoute: AuthAppPolarPortalRoute,
   AuthAppPolarSubscriptionsRoute: AuthAppPolarSubscriptionsRoute,
+  AuthAppImagesIndexRoute: AuthAppImagesIndexRoute,
+  AuthAppScreensIndexRoute: AuthAppScreensIndexRoute,
+  AuthAppUsersIndexRoute: AuthAppUsersIndexRoute,
   AuthAppPolarCheckoutSuccessRoute: AuthAppPolarCheckoutSuccessRoute,
 }
 
@@ -257,7 +360,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   StaticRouteRoute: StaticRouteRouteWithChildren,
+  LoginRoute: LoginRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiAuthCreateUserRoute: ApiAuthCreateUserRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

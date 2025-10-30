@@ -1,4 +1,5 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { admin } from "better-auth/plugins"
 
 export const createBetterAuth = (config: {
   database: BetterAuthOptions["database"];
@@ -8,8 +9,9 @@ export const createBetterAuth = (config: {
   return betterAuth({
     database: config.database,
     secret: config.secret,
+    plugins: [admin()],
     emailAndPassword: {
-      enabled: false,
+      enabled: true,
     },
     socialProviders: config.socialProviders,
     user: {
