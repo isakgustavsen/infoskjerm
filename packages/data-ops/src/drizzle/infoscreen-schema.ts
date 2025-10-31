@@ -1,16 +1,17 @@
 import { sql } from "drizzle-orm";
 import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
-import { auth_user, auth_organization } from "./auth-schema";
+import { auth_user, organization } from "./auth-schema";
 
 // Images table - stores metadata for Cloudflare Images
 export const images = sqliteTable("images", {
     id: text("id").primaryKey(),
     cfImageId: text("cf_image_id").notNull().unique(),
     name: text("name").notNull(),
+    orientation: text("orientation", { enum: ["portrait", "landscape"] }).default("portrait").notNull(),
     expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
     organizationId: text("organization_id")
         .notNull()
-        .references(() => auth_organization.id, { onDelete: "cascade" }),
+        .references(() => organization.id, { onDelete: "cascade" }),
     uploadedBy: text("uploaded_by")
         .notNull()
         .references(() => auth_user.id, { onDelete: "cascade" }),
@@ -32,9 +33,10 @@ export const playlists = sqliteTable("playlists", {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     durationPerImage: integer("duration_per_image").notNull(), // seconds
+    orientation: text("orientation", { enum: ["portrait", "landscape"] }).default("portrait").notNull(),
     organizationId: text("organization_id")
         .notNull()
-        .references(() => auth_organization.id, { onDelete: "cascade" }),
+        .references(() => organization.id, { onDelete: "cascade" }),
     createdBy: text("created_by")
         .notNull()
         .references(() => auth_user.id, { onDelete: "cascade" }),
@@ -75,9 +77,10 @@ export const screens = sqliteTable("screens", {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     identifier: text("identifier").notNull().unique(),
+    orientation: text("orientation", { enum: ["portrait", "landscape"] }).default("portrait").notNull(),
     organizationId: text("organization_id")
         .notNull()
-        .references(() => auth_organization.id, { onDelete: "cascade" }),
+        .references(() => organization.id, { onDelete: "cascade" }),
     status: text("status", { enum: ["online", "offline"] }).default("offline").notNull(),
     lastSeenAt: integer("last_seen_at", { mode: "timestamp_ms" }),
     currentPlaylistId: text("current_playlist_id")

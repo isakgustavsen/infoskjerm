@@ -5,9 +5,9 @@ import {
   auth_session,
   auth_verification,
   auth_user,
-  auth_organization,
-  auth_member,
-  auth_invitation,
+  organization,
+  member,
+  invitation,
 } from "@/drizzle/auth-schema";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
@@ -29,10 +29,11 @@ export function setAuth(
         auth_account,
         auth_session,
         auth_verification,
-        auth_organization,
-        auth_member,
-        auth_invitation,
+        organization,
+        member,
+        invitation,
       },
+
     }),
     ...config,
   });

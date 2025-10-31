@@ -21,12 +21,22 @@ export const baseFunction = createServerFn().middleware([
     protectedFunctionMiddleware,
 ]);
 
+function requireOrganizationId(ctx: { context: { organizationId?: string } }): string {
+    const orgId = ctx.context.organizationId;
+    if (!orgId) {
+        throw new Error("Organization required");
+    }
+    return orgId;
+}
+
 // ===== Playlist CRUD Functions =====
 
 const CreatePlaylistSchema = z.object({
     name: z.string().min(1).max(255),
     durationPerImage: z.number().int().positive().min(1),
+    orientation: z.enum(["portrait", "landscape"]).default("portrait"),
 });
+
 
 export const createPlaylistFn = baseFunction
     .inputValidator((data: z.infer<typeof CreatePlaylistSchema>) =>
@@ -34,10 +44,12 @@ export const createPlaylistFn = baseFunction
     )
     .handler(async (ctx) => {
         const playlist = await createPlaylist({
+            organizationId: ctx.context.organizationId || "",
             name: ctx.data.name,
             durationPerImage: ctx.data.durationPerImage,
+            orientation: ctx.data.orientation,
             createdBy: ctx.context.userId,
-        });
+        } as any);
         return playlist;
     });
 
@@ -51,10 +63,14 @@ export const getPlaylistFn = baseFunction
         GetPlaylistSchema.parse(data)
     )
     .handler(async (ctx) => {
-        if (ctx.data.withImages) {
-            return await getPlaylistWithImages(ctx.data.id);
+        const pl = await getPlaylistById(ctx.data.id, requireOrganizationId(ctx));
+        if (!pl || (pl as any).organizationId !== ctx.context.organizationId) {
+            throw new Error("Not found");
         }
-        return await getPlaylistById(ctx.data.id);
+        if (ctx.data.withImages) {
+            return await getPlaylistWithImages(ctx.data.id, requireOrganizationId(ctx));
+        }
+        return pl;
     });
 
 const ListPlaylistsSchema = z.object({
@@ -71,11 +87,11 @@ export const listPlaylistsFn = baseFunction
     )
     .handler(async (ctx) => {
         const playlists = await listPlaylists({
+            organizationId: requireOrganizationId(ctx),
             limit: ctx.data.limit,
             offset: ctx.data.offset,
             orderBy: ctx.data.orderBy,
             orderDirection: ctx.data.orderDirection,
-            createdBy: ctx.data.myPlaylists ? ctx.context.userId : undefined,
         });
         return playlists;
     });
@@ -92,7 +108,7 @@ export const updatePlaylistFn = baseFunction
     )
     .handler(async (ctx) => {
         const { id, ...updateData } = ctx.data;
-        const playlist = await updatePlaylist(id, updateData);
+        const playlist = await updatePlaylist(id, updateData as any, requireOrganizationId(ctx));
         return playlist;
     });
 
@@ -105,7 +121,11 @@ export const deletePlaylistFn = baseFunction
         DeletePlaylistSchema.parse(data)
     )
     .handler(async (ctx) => {
-        const result = await deletePlaylist(ctx.data.id);
+        const pl = await getPlaylistById(ctx.data.id, requireOrganizationId(ctx));
+        if (!pl || (pl as any).organizationId !== ctx.context.organizationId) {
+            throw new Error("Not found");
+        }
+        const result = await deletePlaylist(ctx.data.id, requireOrganizationId(ctx));
         return result;
     });
 
@@ -186,14 +206,18 @@ export const getPlaylistImagesFn = baseFunction
         GetPlaylistImagesSchema.parse(data)
     )
     .handler(async (ctx) => {
-        const images = await getPlaylistImages(ctx.data.playlistId);
+        const pl = await getPlaylistById(ctx.data.playlistId, requireOrganizationId(ctx));
+        if (!pl || (pl as any).organizationId !== ctx.context.organizationId) {
+            throw new Error("Not found");
+        }
+        const images = await getPlaylistImages(ctx.data.playlistId, requireOrganizationId(ctx));
         return images;
     });
 
 // ===== Utility Functions =====
 
 export const getMyPlaylistsCountFn = baseFunction.handler(async (ctx) => {
-    const count = await getPlaylistsCountByUser(ctx.context.userId);
+    const count = await getPlaylistsCountByUser(ctx.context.userId, ctx.context.organizationId!);
     return count;
 });
 
@@ -206,7 +230,7 @@ export const getPlaylistImageCountFn = baseFunction
         GetPlaylistImageCountSchema.parse(data)
     )
     .handler(async (ctx) => {
-        const count = await getPlaylistImageCount(ctx.data.playlistId);
+        const count = await getPlaylistImageCount(ctx.data.playlistId, requireOrganizationId(ctx));
         return count;
     });
 

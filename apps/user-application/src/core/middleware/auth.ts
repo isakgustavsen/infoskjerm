@@ -15,6 +15,7 @@ async function getAuthContext() {
     auth: auth,
     userId: session.user.id,
     email: session.user.email,
+    organizationId: (session as any).session?.activeOrganizationId as string | undefined,
   };
 }
 

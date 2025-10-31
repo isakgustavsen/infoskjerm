@@ -22,19 +22,20 @@ export async function createPlaylist(data: Omit<InsertPlaylist, "id">) {
         ...data,
     });
 
-    return getPlaylistById(id);
+    return getPlaylistById(id, data.organizationId);
 }
 
 /**
  * Get a playlist by ID
  */
-export async function getPlaylistById(id: string) {
+export async function getPlaylistById(id: string, organizationId: string) {
     const db = getDb();
 
+    const whereClause: any = and(eq(playlists.id, id), eq(playlists.organizationId, organizationId));
     const playlist = await db
         .select()
         .from(playlists)
-        .where(eq(playlists.id, id))
+        .where(whereClause)
         .get();
 
     return playlist;
@@ -43,10 +44,10 @@ export async function getPlaylistById(id: string) {
 /**
  * Get a playlist with all its images (ordered by position)
  */
-export async function getPlaylistWithImages(playlistId: string) {
+export async function getPlaylistWithImages(playlistId: string, organizationId: string) {
     const db = getDb();
 
-    const playlist = await getPlaylistById(playlistId);
+    const playlist = await getPlaylistById(playlistId, organizationId);
     if (!playlist) {
         return null;
     }
@@ -75,9 +76,10 @@ export async function getPlaylistWithImages(playlistId: string) {
 /**
  * List all playlists with optional filtering
  */
-export async function listPlaylists(options?: {
-    organizationId?: string;
+export async function listPlaylists(options: {
+    organizationId: string;
     createdBy?: string;
+    orientation?: "portrait" | "landscape";
     limit?: number;
     offset?: number;
     orderBy?: "name" | "createdAt" | "updatedAt";
@@ -88,12 +90,12 @@ export async function listPlaylists(options?: {
     let query = db.select().from(playlists);
 
     // Apply filters
-    const conditions = [];
-    if (options?.organizationId) {
-        conditions.push(eq(playlists.organizationId, options.organizationId));
-    }
+    const conditions = [eq(playlists.organizationId, options.organizationId)];
     if (options?.createdBy) {
         conditions.push(eq(playlists.createdBy, options.createdBy));
+    }
+    if (options?.orientation) {
+        conditions.push(eq(playlists.orientation, options.orientation));
     }
 
     if (conditions.length > 0) {
@@ -126,7 +128,8 @@ export async function listPlaylists(options?: {
  */
 export async function updatePlaylist(
     id: string,
-    data: Partial<Omit<InsertPlaylist, "id" | "createdBy">>
+    data: Partial<Omit<InsertPlaylist, "id" | "createdBy" | "organizationId">>,
+    organizationId: string
 ) {
     const db = getDb();
 
@@ -135,21 +138,21 @@ export async function updatePlaylist(
         .set(data)
         .where(eq(playlists.id, id));
 
-    return getPlaylistById(id);
+    return getPlaylistById(id, organizationId);
 }
 
 /**
  * Delete a playlist (cascade deletes playlist_images)
  */
-export async function deletePlaylist(id: string) {
+export async function deletePlaylist(id: string, organizationId: string) {
     const db = getDb();
 
-    await db.delete(playlists).where(eq(playlists.id, id));
+    await db.delete(playlists).where(and(eq(playlists.id, id), eq(playlists.organizationId, organizationId)));
 
     return { success: true, id };
 }
 
-// ===== Playlist Images Operations =====
+// ===== Playlist Images Operations =====   
 
 /**
  * Add an image to a playlist at a specific position
@@ -333,9 +336,9 @@ export async function reorderPlaylistImage(data: {
 /**
  * Get all images in a playlist (ordered by position)
  */
-export async function getPlaylistImages(playlistId: string) {
+export async function getPlaylistImages(playlistId: string, organizationId: string) {
     const db = getDb();
-
+    // Enforce organization by joining to playlists
     const result = await db
         .select({
             playlistImage: playlistImages,
@@ -343,7 +346,8 @@ export async function getPlaylistImages(playlistId: string) {
         })
         .from(playlistImages)
         .innerJoin(images, eq(playlistImages.imageId, images.id))
-        .where(eq(playlistImages.playlistId, playlistId))
+        .innerJoin(playlists, eq(playlistImages.playlistId, playlists.id))
+        .where(and(eq(playlistImages.playlistId, playlistId), eq(playlists.organizationId, organizationId)))
         .orderBy(asc(playlistImages.position))
         .all();
 
@@ -357,13 +361,14 @@ export async function getPlaylistImages(playlistId: string) {
 /**
  * Get playlists count by user
  */
-export async function getPlaylistsCountByUser(userId: string) {
+export async function getPlaylistsCountByUser(userId: string, organizationId: string) {
     const db = getDb();
 
+    const whereClause: any = and(eq(playlists.createdBy, userId), eq(playlists.organizationId, organizationId));
     const result = await db
         .select({ count: sql<number>`count(*)` })
         .from(playlists)
-        .where(eq(playlists.createdBy, userId))
+        .where(whereClause)
         .get();
 
     return result?.count ?? 0;
@@ -372,13 +377,15 @@ export async function getPlaylistsCountByUser(userId: string) {
 /**
  * Get total image count in a playlist
  */
-export async function getPlaylistImageCount(playlistId: string) {
+export async function getPlaylistImageCount(playlistId: string, organizationId: string) {
     const db = getDb();
 
+    // Enforce organization by joining to playlists
     const result = await db
         .select({ count: sql<number>`count(*)` })
         .from(playlistImages)
-        .where(eq(playlistImages.playlistId, playlistId))
+        .innerJoin(playlists, eq(playlistImages.playlistId, playlists.id))
+        .where(and(eq(playlistImages.playlistId, playlistId), eq(playlists.organizationId, organizationId)))
         .get();
 
     return result?.count ?? 0;

@@ -89,6 +89,7 @@ function RouteComponent() {
       })
 
       if (response.ok) {
+        await authClient.organization.
         setDialogOpen(false)
         setFormData({ name: '', email: '', password: '' })
         fetchUsers()

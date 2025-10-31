@@ -12,7 +12,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { Plus, Trash2, Clock, Image as ImageIcon } from 'lucide-react'
+import { Plus, Trash2, Clock, Image as ImageIcon, Smartphone } from 'lucide-react'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   listPlaylistsFn,
   createPlaylistFn,
@@ -29,6 +30,7 @@ type Playlist = {
   id: string
   name: string
   durationPerImage: number
+  orientation?: 'portrait' | 'landscape'
   createdBy: string
   createdAt: Date
   updatedAt: Date
@@ -41,6 +43,7 @@ function RouteComponent() {
   const [formData, setFormData] = useState({
     name: '',
     durationPerImage: 10,
+    orientation: 'portrait' as 'portrait' | 'landscape',
   })
 
   // Fetch playlists
@@ -61,7 +64,7 @@ function RouteComponent() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['playlists'] })
       setDialogOpen(false)
-      setFormData({ name: '', durationPerImage: 10 })
+      setFormData({ name: '', durationPerImage: 10, orientation: 'portrait' })
     },
   })
 
@@ -72,7 +75,7 @@ function RouteComponent() {
       queryClient.invalidateQueries({ queryKey: ['playlists'] })
       setDialogOpen(false)
       setEditingPlaylist(null)
-      setFormData({ name: '', durationPerImage: 10 })
+      setFormData({ name: '', durationPerImage: 10, orientation: 'portrait' })
     },
   })
 
@@ -107,6 +110,7 @@ function RouteComponent() {
     setFormData({
       name: playlist.name,
       durationPerImage: playlist.durationPerImage,
+      orientation: (playlist.orientation ?? 'portrait'),
     })
     setDialogOpen(true)
   }
@@ -120,7 +124,7 @@ function RouteComponent() {
   const handleCloseDialog = () => {
     setDialogOpen(false)
     setEditingPlaylist(null)
-    setFormData({ name: '', durationPerImage: 10 })
+    setFormData({ name: '', durationPerImage: 10, orientation: 'portrait' })
   }
 
   return (
@@ -179,6 +183,23 @@ function RouteComponent() {
                   disabled={createMutation.isPending || updateMutation.isPending}
                 />
               </div>
+              {!editingPlaylist && (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Orientation</label>
+                  <Select
+                    value={formData.orientation}
+                    onValueChange={(v) => setFormData({ ...formData, orientation: v as 'portrait' | 'landscape' })}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="portrait">Portrait</SelectItem>
+                      <SelectItem value="landscape">Landscape</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
               <div className="flex justify-end gap-2">
                 <Button
                   type="button"
@@ -278,6 +299,10 @@ function PlaylistCard({
             <span className="text-muted-foreground">
               {playlist.durationPerImage}s
             </span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Smartphone className="h-4 w-4 text-muted-foreground" />
+            <span className="text-muted-foreground capitalize">{(playlist.orientation ?? 'portrait')}</span>
           </div>
         </div>
         

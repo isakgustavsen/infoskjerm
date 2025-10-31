@@ -9,7 +9,7 @@ export const createBetterAuth = (config: {
   return betterAuth({
     database: config.database,
     secret: config.secret,
-    plugins: [admin(), organization()],
+    plugins: [admin({ adminRoles: ["admin, superadmin"] }), organization()],
     emailAndPassword: {
       enabled: true,
     },
@@ -27,13 +27,13 @@ export const createBetterAuth = (config: {
       modelName: "auth_account",
     },
     organization: {
-      modelName: "auth_organization",
+      modelName: "organization",
     },
     member: {
-      modelName: "auth_member",
+      modelName: "member",
     },
     invitation: {
-      modelName: "auth_invitation",
+      modelName: "invitation",
     }
   });
 };

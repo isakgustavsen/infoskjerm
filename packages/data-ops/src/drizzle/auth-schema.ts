@@ -81,7 +81,7 @@ export const auth_verification = sqliteTable("auth_verification", {
     .notNull(),
 });
 
-export const auth_organization = sqliteTable("auth_organization", {
+export const organization = sqliteTable("organization", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   slug: text("slug").unique(),
@@ -90,11 +90,11 @@ export const auth_organization = sqliteTable("auth_organization", {
   metadata: text("metadata"),
 });
 
-export const auth_member = sqliteTable("auth_member", {
+export const member = sqliteTable("member", {
   id: text("id").primaryKey(),
   organizationId: text("organization_id")
     .notNull()
-    .references(() => auth_organization.id, { onDelete: "cascade" }),
+    .references(() => organization.id, { onDelete: "cascade" }),
   userId: text("user_id")
     .notNull()
     .references(() => auth_user.id, { onDelete: "cascade" }),
@@ -102,11 +102,11 @@ export const auth_member = sqliteTable("auth_member", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
-export const auth_invitation = sqliteTable("auth_invitation", {
+export const invitation = sqliteTable("invitation", {
   id: text("id").primaryKey(),
   organizationId: text("organization_id")
     .notNull()
-    .references(() => auth_organization.id, { onDelete: "cascade" }),
+    .references(() => organization.id, { onDelete: "cascade" }),
   email: text("email").notNull(),
   role: text("role"),
   status: text("status").default("pending").notNull(),
