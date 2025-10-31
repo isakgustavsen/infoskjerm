@@ -21,6 +21,7 @@ import { Route as StaticDocsNameRouteImport } from './routes/_static/docs/$name'
 import { Route as AuthAppUsersIndexRouteImport } from './routes/_auth/app/users.index'
 import { Route as AuthAppScreensIndexRouteImport } from './routes/_auth/app/screens.index'
 import { Route as AuthAppPlaylistsIndexRouteImport } from './routes/_auth/app/playlists.index'
+import { Route as AuthAppOrganizationIndexRouteImport } from './routes/_auth/app/organization.index'
 import { Route as AuthAppImagesIndexRouteImport } from './routes/_auth/app/images.index'
 import { Route as AuthAppPolarSubscriptionsRouteImport } from './routes/_auth/app/polar/subscriptions'
 import { Route as AuthAppPolarPortalRouteImport } from './routes/_auth/app/polar/portal'
@@ -84,6 +85,12 @@ const AuthAppPlaylistsIndexRoute = AuthAppPlaylistsIndexRouteImport.update({
   path: '/app/playlists/',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const AuthAppOrganizationIndexRoute =
+  AuthAppOrganizationIndexRouteImport.update({
+    id: '/app/organization/',
+    path: '/app/organization/',
+    getParentRoute: () => AuthRouteRoute,
+  } as any)
 const AuthAppImagesIndexRoute = AuthAppImagesIndexRouteImport.update({
   id: '/app/images/',
   path: '/app/images/',
@@ -118,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/app/polar/portal': typeof AuthAppPolarPortalRoute
   '/app/polar/subscriptions': typeof AuthAppPolarSubscriptionsRoute
   '/app/images': typeof AuthAppImagesIndexRoute
+  '/app/organization': typeof AuthAppOrganizationIndexRoute
   '/app/playlists': typeof AuthAppPlaylistsIndexRoute
   '/app/screens': typeof AuthAppScreensIndexRoute
   '/app/users': typeof AuthAppUsersIndexRoute
@@ -134,6 +142,7 @@ export interface FileRoutesByTo {
   '/app/polar/portal': typeof AuthAppPolarPortalRoute
   '/app/polar/subscriptions': typeof AuthAppPolarSubscriptionsRoute
   '/app/images': typeof AuthAppImagesIndexRoute
+  '/app/organization': typeof AuthAppOrganizationIndexRoute
   '/app/playlists': typeof AuthAppPlaylistsIndexRoute
   '/app/screens': typeof AuthAppScreensIndexRoute
   '/app/users': typeof AuthAppUsersIndexRoute
@@ -153,6 +162,7 @@ export interface FileRoutesById {
   '/_auth/app/polar/portal': typeof AuthAppPolarPortalRoute
   '/_auth/app/polar/subscriptions': typeof AuthAppPolarSubscriptionsRoute
   '/_auth/app/images/': typeof AuthAppImagesIndexRoute
+  '/_auth/app/organization/': typeof AuthAppOrganizationIndexRoute
   '/_auth/app/playlists/': typeof AuthAppPlaylistsIndexRoute
   '/_auth/app/screens/': typeof AuthAppScreensIndexRoute
   '/_auth/app/users/': typeof AuthAppUsersIndexRoute
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/app/polar/portal'
     | '/app/polar/subscriptions'
     | '/app/images'
+    | '/app/organization'
     | '/app/playlists'
     | '/app/screens'
     | '/app/users'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/app/polar/portal'
     | '/app/polar/subscriptions'
     | '/app/images'
+    | '/app/organization'
     | '/app/playlists'
     | '/app/screens'
     | '/app/users'
@@ -205,6 +217,7 @@ export interface FileRouteTypes {
     | '/_auth/app/polar/portal'
     | '/_auth/app/polar/subscriptions'
     | '/_auth/app/images/'
+    | '/_auth/app/organization/'
     | '/_auth/app/playlists/'
     | '/_auth/app/screens/'
     | '/_auth/app/users/'
@@ -306,6 +319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAppPlaylistsIndexRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/_auth/app/organization/': {
+      id: '/_auth/app/organization/'
+      path: '/app/organization'
+      fullPath: '/app/organization'
+      preLoaderRoute: typeof AuthAppOrganizationIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
     '/_auth/app/images/': {
       id: '/_auth/app/images/'
       path: '/app/images'
@@ -342,6 +362,7 @@ interface AuthRouteRouteChildren {
   AuthAppPolarPortalRoute: typeof AuthAppPolarPortalRoute
   AuthAppPolarSubscriptionsRoute: typeof AuthAppPolarSubscriptionsRoute
   AuthAppImagesIndexRoute: typeof AuthAppImagesIndexRoute
+  AuthAppOrganizationIndexRoute: typeof AuthAppOrganizationIndexRoute
   AuthAppPlaylistsIndexRoute: typeof AuthAppPlaylistsIndexRoute
   AuthAppScreensIndexRoute: typeof AuthAppScreensIndexRoute
   AuthAppUsersIndexRoute: typeof AuthAppUsersIndexRoute
@@ -353,6 +374,7 @@ const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthAppPolarPortalRoute: AuthAppPolarPortalRoute,
   AuthAppPolarSubscriptionsRoute: AuthAppPolarSubscriptionsRoute,
   AuthAppImagesIndexRoute: AuthAppImagesIndexRoute,
+  AuthAppOrganizationIndexRoute: AuthAppOrganizationIndexRoute,
   AuthAppPlaylistsIndexRoute: AuthAppPlaylistsIndexRoute,
   AuthAppScreensIndexRoute: AuthAppScreensIndexRoute,
   AuthAppUsersIndexRoute: AuthAppUsersIndexRoute,

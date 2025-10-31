@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ca607504-b6b1-400a-b526-279dc79ee6af",
+  "id": "cf2743ad-c29c-4f66-a5ff-608fb032d726",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "auth_account": {
@@ -376,8 +376,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "invitation": {
-      "name": "invitation",
+    "auth_invitation": {
+      "name": "auth_invitation",
       "columns": {
         "id": {
           "name": "id",
@@ -432,10 +432,10 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "invitation_organization_id_organization_id_fk": {
-          "name": "invitation_organization_id_organization_id_fk",
-          "tableFrom": "invitation",
-          "tableTo": "organization",
+        "auth_invitation_organization_id_auth_organization_id_fk": {
+          "name": "auth_invitation_organization_id_auth_organization_id_fk",
+          "tableFrom": "auth_invitation",
+          "tableTo": "auth_organization",
           "columnsFrom": [
             "organization_id"
           ],
@@ -445,9 +445,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "invitation_inviter_id_auth_user_id_fk": {
-          "name": "invitation_inviter_id_auth_user_id_fk",
-          "tableFrom": "invitation",
+        "auth_invitation_inviter_id_auth_user_id_fk": {
+          "name": "auth_invitation_inviter_id_auth_user_id_fk",
+          "tableFrom": "auth_invitation",
           "tableTo": "auth_user",
           "columnsFrom": [
             "inviter_id"
@@ -463,8 +463,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "member": {
-      "name": "member",
+    "auth_member": {
+      "name": "auth_member",
       "columns": {
         "id": {
           "name": "id",
@@ -505,10 +505,10 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "member_organization_id_organization_id_fk": {
-          "name": "member_organization_id_organization_id_fk",
-          "tableFrom": "member",
-          "tableTo": "organization",
+        "auth_member_organization_id_auth_organization_id_fk": {
+          "name": "auth_member_organization_id_auth_organization_id_fk",
+          "tableFrom": "auth_member",
+          "tableTo": "auth_organization",
           "columnsFrom": [
             "organization_id"
           ],
@@ -518,9 +518,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "member_user_id_auth_user_id_fk": {
-          "name": "member_user_id_auth_user_id_fk",
-          "tableFrom": "member",
+        "auth_member_user_id_auth_user_id_fk": {
+          "name": "auth_member_user_id_auth_user_id_fk",
+          "tableFrom": "auth_member",
           "tableTo": "auth_user",
           "columnsFrom": [
             "user_id"
@@ -536,8 +536,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "organization": {
-      "name": "organization",
+    "auth_organization": {
+      "name": "auth_organization",
       "columns": {
         "id": {
           "name": "id",
@@ -583,8 +583,8 @@
         }
       },
       "indexes": {
-        "organization_slug_unique": {
-          "name": "organization_slug_unique",
+        "auth_organization_slug_unique": {
+          "name": "auth_organization_slug_unique",
           "columns": [
             "slug"
           ],
@@ -689,10 +689,10 @@
         }
       },
       "foreignKeys": {
-        "images_organization_id_organization_id_fk": {
-          "name": "images_organization_id_organization_id_fk",
+        "images_organization_id_auth_organization_id_fk": {
+          "name": "images_organization_id_auth_organization_id_fk",
           "tableFrom": "images",
-          "tableTo": "organization",
+          "tableTo": "auth_organization",
           "columnsFrom": [
             "organization_id"
           ],
@@ -896,10 +896,10 @@
         }
       },
       "foreignKeys": {
-        "playlists_organization_id_organization_id_fk": {
-          "name": "playlists_organization_id_organization_id_fk",
+        "playlists_organization_id_auth_organization_id_fk": {
+          "name": "playlists_organization_id_auth_organization_id_fk",
           "tableFrom": "playlists",
-          "tableTo": "organization",
+          "tableTo": "auth_organization",
           "columnsFrom": [
             "organization_id"
           ],
@@ -1035,10 +1035,10 @@
         }
       },
       "foreignKeys": {
-        "screens_organization_id_organization_id_fk": {
-          "name": "screens_organization_id_organization_id_fk",
+        "screens_organization_id_auth_organization_id_fk": {
+          "name": "screens_organization_id_auth_organization_id_fk",
           "tableFrom": "screens",
-          "tableTo": "organization",
+          "tableTo": "auth_organization",
           "columnsFrom": [
             "organization_id"
           ],

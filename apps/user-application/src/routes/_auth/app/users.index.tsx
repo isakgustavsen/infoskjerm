@@ -21,7 +21,8 @@ import {
 } from '@/components/ui/select'
 import { authClient } from '@/lib/auth-client'
 import { useState, useEffect } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, MoreVertical } from 'lucide-react'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 export const Route = createFileRoute('/_auth/app/users/')({
   component: RouteComponent,
@@ -47,6 +48,11 @@ function RouteComponent() {
     email: '',
     password: '',
   })
+  const [resetDialogOpen, setResetDialogOpen] = useState(false)
+  const [resetLoading, setResetLoading] = useState(false)
+  const [resetPassword, setResetPassword] = useState('')
+  const [resetPasswordConfirm, setResetPasswordConfirm] = useState('')
+  const [resetUserId, setResetUserId] = useState<string | null>(null)
 
   const fetchUsers = async () => {
     setLoading(true)
@@ -117,6 +123,43 @@ function RouteComponent() {
     } catch (error) {
       console.error('Error setting role:', error)
       alert('Failed to update user role')
+    }
+  }
+
+  const openResetPassword = (userId: string) => {
+    setResetUserId(userId)
+    setResetPassword('')
+    setResetPasswordConfirm('')
+    setResetDialogOpen(true)
+  }
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!resetUserId || !resetPassword) return
+    if (resetPassword !== resetPasswordConfirm) {
+      alert('Passwords do not match')
+      return
+    }
+    setResetLoading(true)
+    try {
+      const { error } = await authClient.admin.setUserPassword({
+        newPassword: resetPassword,
+        userId: resetUserId,
+      })
+      if (error) {
+        console.error('Error resetting password:', error)
+        alert('Failed to reset password')
+      } else {
+        setResetDialogOpen(false)
+        setResetPassword('')
+        setResetPasswordConfirm('')
+        setResetUserId(null)
+      }
+    } catch (err) {
+      console.error('Error resetting password:', err)
+      alert('Failed to reset password')
+    } finally {
+      setResetLoading(false)
     }
   }
 
@@ -221,12 +264,13 @@ function RouteComponent() {
                   <TableHead>Role</TableHead>
                   <TableHead>Access</TableHead>
                   <TableHead>Created</TableHead>
+                  <TableHead className="w-[60px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center">
+                    <TableCell colSpan={7} className="h-24 text-center">
                       Loading...
                     </TableCell>
                   </TableRow>
@@ -264,11 +308,29 @@ function RouteComponent() {
                       <TableCell className="text-muted-foreground">
                         {new Date(user.createdAt).toLocaleDateString()}
                       </TableCell>
+                      <TableCell className="text-right">
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent align="end" className="w-40 p-2">
+                            <Button
+                              variant="ghost"
+                              className="w-full justify-start"
+                              onClick={() => openResetPassword(user.id)}
+                            >
+                              Reset password
+                            </Button>
+                          </PopoverContent>
+                        </Popover>
+                      </TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center">
+                    <TableCell colSpan={7} className="h-24 text-center">
                       No users found.
                     </TableCell>
                   </TableRow>
@@ -278,6 +340,63 @@ function RouteComponent() {
           </div>
         </CardContent>
       </Card>
+      {/* Reset Password Dialog */}
+      <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reset Password</DialogTitle>
+            <DialogDescription>
+              Set a new password for this user.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleResetPassword} className="space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="newPassword" className="text-sm font-medium">
+                New Password
+              </label>
+              <Input
+                id="newPassword"
+                type="password"
+                placeholder="Enter new password"
+                value={resetPassword}
+                onChange={(e) => setResetPassword(e.target.value)}
+                required
+                disabled={resetLoading}
+              />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="confirmPassword" className="text-sm font-medium">
+                Confirm New Password
+              </label>
+              <Input
+                id="confirmPassword"
+                type="password"
+                placeholder="Re-enter new password"
+                value={resetPasswordConfirm}
+                onChange={(e) => setResetPasswordConfirm(e.target.value)}
+                required
+                disabled={resetLoading}
+              />
+              {resetPassword && resetPasswordConfirm && resetPassword !== resetPasswordConfirm ? (
+                <p className="text-sm text-destructive">Passwords do not match.</p>
+              ) : null}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setResetDialogOpen(false)}
+                disabled={resetLoading}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={resetLoading || !resetUserId || !resetPassword || resetPassword !== resetPasswordConfirm}>
+                {resetLoading ? 'Saving...' : 'Save Password'}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

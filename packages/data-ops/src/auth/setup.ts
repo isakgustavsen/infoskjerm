@@ -26,5 +26,14 @@ export const createBetterAuth = (config: {
     account: {
       modelName: "auth_account",
     },
+    organization: {
+      modelName: "auth_organization",
+    },
+    member: {
+      modelName: "auth_member",
+    },
+    invitation: {
+      modelName: "auth_invitation",
+    }
   });
 };
